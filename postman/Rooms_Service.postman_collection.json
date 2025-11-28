@@ -1,0 +1,542 @@
+{
+	"info": {
+		"_postman_id": "rooms-service-collection-001",
+		"name": "Smart Meeting Room - Rooms Service",
+		"description": "Complete API collection for Rooms Service (Port 9002)\n\n**Features:**\n- Create, read, update, delete rooms (REQ-2.1, REQ-2.2, REQ-2.3)\n- Search available rooms (REQ-2.4)\n- Toggle room availability (REQ-2.5)\n- RBAC with JWT authentication\n\n**Setup:**\n1. Run Users Service to get JWT tokens\n2. Login as admin: POST http://localhost:9001/api/v1/auth/login\n3. Copy access_token and set as {{token}} variable\n4. Run Rooms Service: docker-compose up rooms_service\n\n**Base URL:** http://localhost:9002\n**Database:** PostgreSQL on port 9432",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health & Info",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/health",
+							"host": ["{{base_url}}"],
+							"path": ["health"]
+						},
+						"description": "Check service health and database connectivity.\n\nExpected Response:\n```json\n{\n  \"service\": \"rooms_service\",\n  \"version\": \"1.0.0\",\n  \"status\": \"healthy\",\n  \"database\": \"connected\",\n  \"port\": 9002\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Root - Service Info",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/",
+							"host": ["{{base_url}}"],
+							"path": [""]
+						},
+						"description": "Get service metadata and available endpoints."
+					},
+					"response": []
+				}
+			],
+			"description": "Health check and service information endpoints."
+		},
+		{
+			"name": "Rooms - Public/User Access",
+			"item": [
+				{
+					"name": "List All Rooms",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/rooms",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "rooms"]
+						},
+						"description": "Retrieve all active and available rooms.\n\n**Access:** All authenticated users\n\n**Query Parameters:**\n- `include_unavailable` (optional): Include unavailable rooms\n\n**Example:**\n```\nGET /api/v1/rooms?include_unavailable=true\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "List Rooms (Include Unavailable)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/rooms?include_unavailable=true",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "rooms"],
+							"query": [
+								{
+									"key": "include_unavailable",
+									"value": "true"
+								}
+							]
+						},
+						"description": "List all rooms including unavailable ones (e.g., under maintenance)."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Room by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/rooms/{{room_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "rooms", "{{room_id}}"]
+						},
+						"description": "Get details of a specific room.\n\n**Variables:**\n- `room_id`: UUID of the room\n\n**Example:**\n```\nGET /api/v1/rooms/123e4567-e89b-12d3-a456-426614174000\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Search Rooms - By Capacity",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"capacity\": 20\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/rooms/search",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "rooms", "search"]
+						},
+						"description": "Search for rooms with capacity >= 20 people (REQ-2.4).\n\n**Request Body:**\n```json\n{\n  \"capacity\": 20\n}\n```\n\nReturns rooms sorted by capacity (descending)."
+					},
+					"response": []
+				},
+				{
+					"name": "Search Rooms - By Equipment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"equipment\": [\"projector\", \"whiteboard\"]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/rooms/search",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "rooms", "search"]
+						},
+						"description": "Search for rooms that have projector AND whiteboard (REQ-2.4).\n\nLogic: Room must have ALL specified equipment."
+					},
+					"response": []
+				},
+				{
+					"name": "Search Rooms - By Location",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"location\": \"Building A\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/rooms/search",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "rooms", "search"]
+						},
+						"description": "Search for rooms in Building A (partial match, case-insensitive) (REQ-2.4)."
+					},
+					"response": []
+				},
+				{
+					"name": "Search Rooms - Combined Filters",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"capacity\": 15,\n  \"equipment\": [\"projector\", \"video_conference\"],\n  \"location\": \"Building A\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/rooms/search",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "rooms", "search"]
+						},
+						"description": "Search with multiple filters (REQ-2.4):\n- Capacity >= 15\n- Has projector AND video_conference\n- Located in Building A"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints accessible by all authenticated users (read-only)."
+		},
+		{
+			"name": "Rooms - Admin/Facility Manager",
+			"item": [
+				{
+					"name": "Create Room",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Conference Room A\",\n  \"capacity\": 20,\n  \"equipment\": [\"projector\", \"whiteboard\", \"TV\", \"video_conference\"],\n  \"location\": \"Building A, Floor 2, Room 201\",\n  \"description\": \"Large conference room with modern AV equipment\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/rooms",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "rooms"]
+						},
+						"description": "Create a new meeting room (REQ-2.1).\n\n**Access:** Admin, Facility Manager only\n\n**Validation:**\n- `name`: 3-100 characters, unique\n- `capacity`: 1-1000\n- `equipment`: Optional array\n- `location`: 5-200 characters\n- `description`: Optional, max 1000 chars"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Room - Capacity & Equipment",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"capacity\": 25,\n  \"equipment\": [\"projector\", \"whiteboard\", \"TV\", \"video_conference\", \"sound_system\"]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/rooms/{{room_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "rooms", "{{room_id}}"]
+						},
+						"description": "Update room capacity and equipment (REQ-2.2).\n\n**Access:** Admin, Facility Manager only\n\nOnly provided fields are updated. Other fields remain unchanged."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Room - All Fields",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Executive Conference Room A\",\n  \"capacity\": 30,\n  \"equipment\": [\"projector\", \"whiteboard\", \"TV\", \"video_conference\", \"sound_system\", \"recording\"],\n  \"location\": \"Building A, Floor 3, Room 301\",\n  \"description\": \"Premium executive conference room with full AV suite\",\n  \"is_available\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/rooms/{{room_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "rooms", "{{room_id}}"]
+						},
+						"description": "Update all room fields (REQ-2.2)."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Room (Soft Delete)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/rooms/{{room_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "rooms", "{{room_id}}"]
+						},
+						"description": "Soft delete a room (REQ-2.3).\n\n**Access:** Admin, Facility Manager only\n\n**Behavior:**\n- Sets `is_active=false`\n- Preserves data for historical bookings/reviews\n- Room no longer appears in lists or searches"
+					},
+					"response": []
+				},
+				{
+					"name": "Toggle Availability - Mark Unavailable",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/rooms/{{room_id}}/availability?is_available=false",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "rooms", "{{room_id}}", "availability"],
+							"query": [
+								{
+									"key": "is_available",
+									"value": "false"
+								}
+							]
+						},
+						"description": "Mark room as unavailable (REQ-2.5).\n\n**Access:** Admin, Facility Manager only\n\n**Use Case:** Room under maintenance, renovation, or temporarily closed"
+					},
+					"response": []
+				},
+				{
+					"name": "Toggle Availability - Mark Available",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/rooms/{{room_id}}/availability?is_available=true",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "rooms", "{{room_id}}", "availability"],
+							"query": [
+								{
+									"key": "is_available",
+									"value": "true"
+								}
+							]
+						},
+						"description": "Mark room as available (REQ-2.5).\n\n**Use Case:** Room is ready for booking again after maintenance"
+					},
+					"response": []
+				}
+			],
+			"description": "Admin and Facility Manager endpoints (full CRUD access)."
+		},
+		{
+			"name": "Test Scenarios",
+			"item": [
+				{
+					"name": "Error - Create Room Without Auth",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Unauthorized Room\",\n  \"capacity\": 10,\n  \"location\": \"Building X\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/rooms",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "rooms"]
+						},
+						"description": "Expected: 403 Forbidden\n\nNo Authorization header provided."
+					},
+					"response": []
+				},
+				{
+					"name": "Error - Create Room Duplicate Name",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Conference Room A\",\n  \"capacity\": 15,\n  \"location\": \"Building B\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/rooms",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "rooms"]
+						},
+						"description": "Expected: 400 Bad Request - ROOM_NAME_EXISTS\n\nTrying to create room with existing name."
+					},
+					"response": []
+				},
+				{
+					"name": "Error - Get Non-existent Room",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/rooms/00000000-0000-0000-0000-000000000000",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "rooms", "00000000-0000-0000-0000-000000000000"]
+						},
+						"description": "Expected: 404 Not Found - ROOM_NOT_FOUND"
+					},
+					"response": []
+				},
+				{
+					"name": "Error - Invalid Capacity",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Invalid Room\",\n  \"capacity\": 0,\n  \"location\": \"Building A\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/rooms",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "rooms"]
+						},
+						"description": "Expected: 422 Validation Error\n\nCapacity must be >= 1"
+					},
+					"response": []
+				}
+			],
+			"description": "Test error scenarios and validation."
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:9002",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "room_id",
+			"value": "",
+			"type": "string"
+		}
+	]
+}

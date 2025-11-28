@@ -1,0 +1,434 @@
+{
+	"info": {
+		"_postman_id": "bookings-service-collection-v1",
+		"name": "Smart Meeting Room - Bookings Service",
+		"description": "Complete API collection for Bookings Service (REQ-3)\n\n**Service:** Bookings Service\n**Port:** 9003\n**Base URL:** http://localhost:9003\n**Requirements:** REQ-3.1 to REQ-3.6\n\n**Features:**\n- Conflict detection algorithm\n- Inter-service communication with Rooms Service\n- Booking history tracking\n- Service account JWT tokens\n\n**How to use:**\n1. Run the \"Login as Admin\" request first\n2. JWT token will be automatically saved to environment variable\n3. All other requests will use this token automatically",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Authentication",
+			"item": [
+				{
+					"name": "Login as Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"jwt_token\", jsonData.access_token);",
+									"    pm.environment.set(\"admin_token\", jsonData.access_token);",
+									"    console.log(\"Admin JWT token saved:\", jsonData.access_token.substring(0, 20) + \"...\");",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin@123\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:9001/api/v1/auth/login",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9001",
+							"path": ["api", "v1", "auth", "login"]
+						},
+						"description": "Login as admin to get JWT token for testing"
+					},
+					"response": []
+				},
+				{
+					"name": "Login as Regular User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"jwt_token\", jsonData.access_token);",
+									"    pm.environment.set(\"user_token\", jsonData.access_token);",
+									"    console.log(\"User JWT token saved:\", jsonData.access_token.substring(0, 20) + \"...\");",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"testuser\",\n  \"password\": \"Test@123\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:9001/api/v1/auth/login",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9001",
+							"path": ["api", "v1", "auth", "login"]
+						},
+						"description": "Login as regular user"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. User Bookings (REQ-3.6)",
+			"item": [
+				{
+					"name": "Get My Bookings (REQ-3.6)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:9003/api/v1/bookings/my",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9003",
+							"path": ["api", "v1", "bookings", "my"]
+						},
+						"description": "REQ-3.6: Get booking history for current user"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3. Availability Check (REQ-3.5)",
+			"item": [
+				{
+					"name": "Check Room Availability (REQ-3.5)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"room_id\": \"{{room_id}}\",\n  \"start_time\": \"2025-11-15T10:00:00\",\n  \"end_time\": \"2025-11-15T11:00:00\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:9003/api/v1/bookings/availability",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9003",
+							"path": ["api", "v1", "bookings", "availability"]
+						},
+						"description": "REQ-3.5: Check if room is available for given time slot"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "4. Booking CRUD",
+			"item": [
+				{
+					"name": "Create Booking (REQ-3.2)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"booking_id\", jsonData.id);",
+									"    console.log(\"Booking ID saved:\", jsonData.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"room_id\": \"{{room_id}}\",\n  \"start_time\": \"2025-11-15T14:00:00\",\n  \"end_time\": \"2025-11-15T15:00:00\",\n  \"purpose\": \"Team Meeting\",\n  \"notes\": \"Weekly sync meeting\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:9003/api/v1/bookings",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9003",
+							"path": ["api", "v1", "bookings"]
+						},
+						"description": "REQ-3.2: Create a new booking (with conflict detection)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Specific Booking",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:9003/api/v1/bookings/{{booking_id}}",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9003",
+							"path": ["api", "v1", "bookings", "{{booking_id}}"]
+						},
+						"description": "Get details of a specific booking"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Booking (REQ-3.3)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"start_time\": \"2025-11-15T15:00:00\",\n  \"end_time\": \"2025-11-15T16:00:00\",\n  \"purpose\": \"Updated Team Meeting\",\n  \"notes\": \"Rescheduled weekly sync\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:9003/api/v1/bookings/{{booking_id}}",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9003",
+							"path": ["api", "v1", "bookings", "{{booking_id}}"]
+						},
+						"description": "REQ-3.3: Update booking details (with conflict detection)"
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Booking (REQ-3.4)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:9003/api/v1/bookings/{{booking_id}}",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9003",
+							"path": ["api", "v1", "bookings", "{{booking_id}}"]
+						},
+						"description": "REQ-3.4: Cancel a booking (soft delete)"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "5. Admin Operations (REQ-3.1)",
+			"item": [
+				{
+					"name": "Get All Bookings (REQ-3.1)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:9003/api/v1/bookings?skip=0&limit=100",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9003",
+							"path": ["api", "v1", "bookings"],
+							"query": [
+								{
+									"key": "skip",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "100"
+								}
+							]
+						},
+						"description": "REQ-3.1: Admin view all bookings"
+					},
+					"response": []
+				},
+				{
+					"name": "Force Delete Booking (Admin)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:9003/api/v1/bookings/{{booking_id}}/force",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9003",
+							"path": ["api", "v1", "bookings", "{{booking_id}}", "force"]
+						},
+						"description": "Admin force delete a booking"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "6. Conflict Detection Tests",
+			"item": [
+				{
+					"name": "Create Conflicting Booking (Should Fail)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"room_id\": \"{{room_id}}\",\n  \"start_time\": \"2025-11-15T14:30:00\",\n  \"end_time\": \"2025-11-15T15:30:00\",\n  \"purpose\": \"Conflicting Meeting\",\n  \"notes\": \"This should fail due to time conflict\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:9003/api/v1/bookings",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9003",
+							"path": ["api", "v1", "bookings"]
+						},
+						"description": "Test conflict detection - this should return 400 error"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "7. Health Check",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:9003/health",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9003",
+							"path": ["health"]
+						},
+						"description": "Check if Bookings Service is healthy"
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:9003",
+			"type": "string"
+		},
+		{
+			"key": "jwt_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "admin_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "user_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "booking_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "room_id",
+			"value": "",
+			"type": "string"
+		}
+	]
+}

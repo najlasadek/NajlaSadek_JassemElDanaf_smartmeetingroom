@@ -1,0 +1,577 @@
+{
+	"info": {
+		"_postman_id": "users-service-collection",
+		"name": "Smart Meeting Room - Users Service",
+		"description": "Complete API collection for Users Service\n\n**Service:** Users Service\n**Port:** 9001\n**Base URL:** http://localhost:9001\n\n**Authentication:**\nMost endpoints require JWT token in Authorization header:\n```\nAuthorization: Bearer <token>\n```\n\n**Default Admin:**\n- Username: admin\n- Password: Admin@123\n\n**Team Members:**\n- Najla Sadek\n- Jassem ElDanaf",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Register User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Response has user data\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('username');",
+									"    pm.expect(jsonData).to.have.property('email');",
+									"    pm.expect(jsonData).to.have.property('role');",
+									"    pm.expect(jsonData).to.not.have.property('password');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"john_doe\",\n    \"email\": \"john.doe@example.com\",\n    \"password\": \"SecurePass123\",\n    \"name\": \"John Doe\",\n    \"role\": \"regular_user\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:9001/api/v1/auth/register",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9001",
+							"path": ["api", "v1", "auth", "register"]
+						},
+						"description": "**REQ-1.1: User Registration**\n\nRegister a new user account. Public endpoint (no authentication required).\n\n**Fields:**\n- `username` (required): 3-30 alphanumeric characters or underscore\n- `email` (required): Valid email address\n- `password` (required): Minimum 8 characters\n- `name` (required): Full name (2-100 characters)\n- `role` (optional): User role (defaults to regular_user)\n\n**Available Roles:**\n- regular_user (default)\n- admin\n- facility_manager\n- moderator\n- auditor\n- service_account\n\n**Example Response:**\n```json\n{\n    \"id\": \"123e4567-e89b-12d3-a456-426614174000\",\n    \"username\": \"john_doe\",\n    \"email\": \"john.doe@example.com\",\n    \"name\": \"John Doe\",\n    \"role\": \"regular_user\",\n    \"is_active\": true,\n    \"created_at\": \"2025-01-15T10:00:00\",\n    \"updated_at\": \"2025-01-15T10:00:00\"\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Login User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has access token\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('access_token');",
+									"    pm.expect(jsonData).to.have.property('token_type');",
+									"    pm.expect(jsonData.token_type).to.eql('bearer');",
+									"    ",
+									"    // Save token to environment",
+									"    pm.environment.set(\"jwt_token\", jsonData.access_token);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"john_doe\",\n    \"password\": \"SecurePass123\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:9001/api/v1/auth/login",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9001",
+							"path": ["api", "v1", "auth", "login"]
+						},
+						"description": "**REQ-1.2: User Login**\n\nAuthenticate user and obtain JWT access token.\n\n**Fields:**\n- `username` (required): Username for login\n- `password` (required): Password\n\n**Returns:**\n- `access_token`: JWT token (expires in 30 minutes)\n- `token_type`: \"bearer\"\n- `user`: User profile information\n\n**Token Usage:**\nInclude token in Authorization header for subsequent requests:\n```\nAuthorization: Bearer <access_token>\n```\n\n**Example Response:**\n```json\n{\n    \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n    \"token_type\": \"bearer\",\n    \"user\": {\n        \"id\": \"123e4567-e89b-12d3-a456-426614174000\",\n        \"username\": \"john_doe\",\n        \"email\": \"john.doe@example.com\",\n        \"name\": \"John Doe\",\n        \"role\": \"regular_user\",\n        \"is_active\": true,\n        \"created_at\": \"2025-01-15T10:00:00\",\n        \"updated_at\": \"2025-01-15T10:00:00\"\n    }\n}\n```\n\n**Note:** This test automatically saves the token to Postman environment variable `jwt_token`."
+					},
+					"response": []
+				},
+				{
+					"name": "Login Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"var jsonData = pm.response.json();",
+									"pm.environment.set(\"admin_token\", jsonData.access_token);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"admin\",\n    \"password\": \"Admin@123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:9001/api/v1/auth/login",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9001",
+							"path": ["api", "v1", "auth", "login"]
+						},
+						"description": "Login as default admin user.\n\n**Default Admin Credentials:**\n- Username: admin\n- Password: Admin@123\n\n**⚠️ Important:** Change admin password after first login!\n\nThis test saves the admin token to environment variable `admin_token`."
+					},
+					"response": []
+				}
+			],
+			"description": "Authentication endpoints (REQ-1.1, REQ-1.2)\n\nPublic endpoints for user registration and login."
+		},
+		{
+			"name": "Current User Profile",
+			"item": [
+				{
+					"name": "Get My Profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:9001/api/v1/users/me",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9001",
+							"path": ["api", "v1", "users", "me"]
+						},
+						"description": "**REQ-1.3: Get Current User Profile (Read)**\n\nRetrieve profile information for the currently authenticated user.\n\n**Authentication:** Required (Bearer token)\n\n**Returns:** User profile without password"
+					},
+					"response": []
+				},
+				{
+					"name": "Update My Profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"john.updated@example.com\",\n    \"name\": \"John Updated Doe\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:9001/api/v1/users/me",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9001",
+							"path": ["api", "v1", "users", "me"]
+						},
+						"description": "**REQ-1.3: Update Current User Profile**\n\nUpdate profile information for the currently authenticated user.\n\n**Authentication:** Required\n\n**Updatable Fields:**\n- `email`: New email address (must be unique)\n- `name`: New full name\n- `password`: New password (minimum 8 characters)\n\n**Rules:**\n- Only provided fields will be updated\n- Cannot change username or role\n- Email must not be in use by another user"
+					},
+					"response": []
+				},
+				{
+					"name": "Change My Password",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"password\": \"NewSecurePass456\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:9001/api/v1/users/me",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9001",
+							"path": ["api", "v1", "users", "me"]
+						},
+						"description": "**Change Password**\n\nUpdate current user's password.\n\n**Field:**\n- `password`: New password (minimum 8 characters)\n\n**Security:**\n- Password is hashed using bcrypt before storage\n- Existing JWT tokens remain valid until expiration"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete My Account",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:9001/api/v1/users/me",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9001",
+							"path": ["api", "v1", "users", "me"]
+						},
+						"description": "**REQ-1.4: Delete Current User Account**\n\nDelete the currently authenticated user's account (soft delete).\n\n**Authentication:** Required\n\n**Action:**\n- Sets `is_active = False` (soft delete)\n- User cannot login after deletion\n- Account data preserved for audit purposes\n\n**Note:** This is a soft delete. Hard delete is only performed by admins if required for compliance."
+					},
+					"response": []
+				},
+				{
+					"name": "Get My Booking History",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:9001/api/v1/users/me/bookings",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9001",
+							"path": ["api", "v1", "users", "me", "bookings"]
+						},
+						"description": "**REQ-1.7: View Current User's Booking History**\n\nRetrieve booking history for the currently authenticated user.\n\n**Authentication:** Required\n\n**Returns:**\n- List of bookings (room, date, time, status)\n- Total booking count\n\n**Note:** This endpoint calls Bookings Service (REQ-3). Returns empty list until REQ-3 is implemented."
+					},
+					"response": []
+				}
+			],
+			"description": "Current user profile management endpoints\n\nAuthenticated endpoints for users to manage their own profiles."
+		},
+		{
+			"name": "Admin - User Management",
+			"item": [
+				{
+					"name": "Get All Users",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:9001/api/v1/users?skip=0&limit=100",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9001",
+							"path": ["api", "v1", "users"],
+							"query": [
+								{
+									"key": "skip",
+									"value": "0",
+									"description": "Number of records to skip (pagination)"
+								},
+								{
+									"key": "limit",
+									"value": "100",
+									"description": "Maximum records to return (max 1000)"
+								}
+							]
+						},
+						"description": "**REQ-1.5: Get All Users (Admin Only)**\n\nRetrieve a paginated list of all users in the system.\n\n**Authentication:** Required (Admin role)\n\n**Query Parameters:**\n- `skip`: Offset for pagination (default: 0)\n- `limit`: Records per page (default: 100, max: 1000)\n\n**Returns:**\n- Array of user objects\n- Total user count\n\n**Example Response:**\n```json\n{\n    \"users\": [\n        {...},\n        {...}\n    ],\n    \"total\": 42\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Get User by Username",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:9001/api/v1/users/john_doe",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9001",
+							"path": ["api", "v1", "users", "john_doe"]
+						},
+						"description": "**REQ-1.6: Get Specific User by Username (Admin Only)**\n\nRetrieve detailed information for a specific user.\n\n**Authentication:** Required (Admin role)\n\n**Path Parameter:**\n- `username`: Username to search for\n\n**Returns:** User profile object\n\n**Error Codes:**\n- 404: User not found"
+					},
+					"response": []
+				},
+				{
+					"name": "Update User by Username",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin.updated@example.com\",\n    \"name\": \"Admin Updated Name\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:9001/api/v1/users/john_doe",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9001",
+							"path": ["api", "v1", "users", "john_doe"]
+						},
+						"description": "**REQ-1.3: Update User Profile (Admin Operation)**\n\nAdministrators can update any user's profile.\n\n**Authentication:** Required (Admin role)\n\n**Path Parameter:**\n- `username`: Username of user to update\n\n**Updatable Fields:**\n- `email`\n- `name`\n- `password`\n\n**Note:** Use dedicated endpoints for role changes and password resets."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete User by Username",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:9001/api/v1/users/john_doe",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9001",
+							"path": ["api", "v1", "users", "john_doe"]
+						},
+						"description": "**REQ-1.4: Delete User Account (Admin Operation)**\n\nAdministrators can delete any user account (soft delete).\n\n**Authentication:** Required (Admin role)\n\n**Path Parameter:**\n- `username`: Username of user to delete\n\n**Action:** Soft delete (sets is_active = False)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Booking History",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:9001/api/v1/users/john_doe/bookings",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9001",
+							"path": ["api", "v1", "users", "john_doe", "bookings"]
+						},
+						"description": "**REQ-1.7: View User's Booking History (Admin Only)**\n\nAdministrators can view booking history for any user.\n\n**Authentication:** Required (Admin role)\n\n**Path Parameter:**\n- `username`: Username to get bookings for\n\n**Note:** Calls Bookings Service (REQ-3). Returns empty until implemented."
+					},
+					"response": []
+				},
+				{
+					"name": "Assign User Role",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"role\": \"facility_manager\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:9001/api/v1/users/john_doe/role",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9001",
+							"path": ["api", "v1", "users", "john_doe", "role"]
+						},
+						"description": "**Assign/Change User Role (Admin Only)**\n\nAdministrators can assign or change user roles.\n\n**Authentication:** Required (Admin role)\n\n**Path Parameter:**\n- `username`: Username of user to update\n\n**Body:**\n- `role`: New role to assign\n\n**Available Roles:**\n- admin\n- regular_user\n- facility_manager\n- moderator\n- auditor\n- service_account\n\n**Note:** Existing tokens with old role remain valid until expiration."
+					},
+					"response": []
+				},
+				{
+					"name": "Reset User Password",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"new_password\": \"AdminResetPass123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:9001/api/v1/users/john_doe/reset-password",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9001",
+							"path": ["api", "v1", "users", "john_doe", "reset-password"]
+						},
+						"description": "**Reset User Password (Admin Only)**\n\nAdministrators can reset any user's password.\n\n**Authentication:** Required (Admin role)\n\n**Path Parameter:**\n- `username`: Username of user\n\n**Body:**\n- `new_password`: New password (min 8 characters)\n\n**Security:**\n- Password is hashed using bcrypt\n- User should be notified to change password\n- Existing tokens remain valid"
+					},
+					"response": []
+				}
+			],
+			"description": "Admin-only user management endpoints\n\nRequires admin role authentication."
+		},
+		{
+			"name": "Health Checks",
+			"item": [
+				{
+					"name": "Root Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:9001/",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9001",
+							"path": [""]
+						},
+						"description": "Basic health check endpoint.\n\nReturns service name, version, and status."
+					},
+					"response": []
+				},
+				{
+					"name": "Detailed Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:9001/health",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9001",
+							"path": ["health"]
+						},
+						"description": "Detailed health check with database connectivity status.\n\nUsed by:\n- Docker health checks\n- Load balancers\n- Monitoring systems"
+					},
+					"response": []
+				}
+			],
+			"description": "Health check endpoints for monitoring service status."
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:9001",
+			"type": "string"
+		}
+	]
+}

@@ -1,0 +1,510 @@
+{
+	"info": {
+		"_postman_id": "reviews-service-collection-v1",
+		"name": "Smart Meeting Room - Reviews Service",
+		"description": "Complete API collection for Reviews Service (REQ-4)\n\n**Service:** Reviews Service\n**Port:** 9004\n**Base URL:** http://localhost:9004\n**Requirements:** REQ-4.1 to REQ-4.5\n\n**Features:**\n- Rating validation (1-5 stars)\n- Content moderation with flagging\n- Moderator/Admin access control\n- Soft delete for history preservation\n\n**How to use:**\n1. Run the \"Login as Admin\" or \"Login as Regular User\" request first\n2. JWT token will be automatically saved to environment variable\n3. All other requests will use this token automatically",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Authentication",
+			"item": [
+				{
+					"name": "Login as Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"jwt_token\", jsonData.access_token);",
+									"    pm.environment.set(\"admin_token\", jsonData.access_token);",
+									"    console.log(\"Admin JWT token saved:\", jsonData.access_token.substring(0, 20) + \"...\");",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin@123\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:9001/api/v1/auth/login",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9001",
+							"path": ["api", "v1", "auth", "login"]
+						},
+						"description": "Login as admin to get JWT token for testing moderation features"
+					},
+					"response": []
+				},
+				{
+					"name": "Login as Regular User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"jwt_token\", jsonData.access_token);",
+									"    pm.environment.set(\"user_token\", jsonData.access_token);",
+									"    console.log(\"User JWT token saved:\", jsonData.access_token.substring(0, 20) + \"...\");",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"testuser\",\n  \"password\": \"Test@123\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:9001/api/v1/auth/login",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9001",
+							"path": ["api", "v1", "auth", "login"]
+						},
+						"description": "Login as regular user"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Review CRUD",
+			"item": [
+				{
+					"name": "Submit Review (REQ-4.1)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"review_id\", jsonData.id);",
+									"    console.log(\"Review ID saved:\", jsonData.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"room_id\": \"{{room_id}}\",\n  \"rating\": 5,\n  \"comment\": \"Excellent conference room! Great equipment and comfortable seating.\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:9004/api/v1/reviews",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9004",
+							"path": ["api", "v1", "reviews"]
+						},
+						"description": "REQ-4.1: Submit a new review (rating 1-5)"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Review (REQ-4.2)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"rating\": 4,\n  \"comment\": \"Good room, but could use better lighting.\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:9004/api/v1/reviews/{{review_id}}",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9004",
+							"path": ["api", "v1", "reviews", "{{review_id}}"]
+						},
+						"description": "REQ-4.2: Update own review"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Review (REQ-4.3)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:9004/api/v1/reviews/{{review_id}}",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9004",
+							"path": ["api", "v1", "reviews", "{{review_id}}"]
+						},
+						"description": "REQ-4.3: Delete own review (soft delete)"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3. View Reviews (REQ-4.4)",
+			"item": [
+				{
+					"name": "Get Room Reviews (REQ-4.4)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:9004/api/v1/reviews/room/{{room_id}}?include_flagged=false",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9004",
+							"path": ["api", "v1", "reviews", "room", "{{room_id}}"],
+							"query": [
+								{
+									"key": "include_flagged",
+									"value": "false",
+									"description": "Set to true to include flagged reviews (moderator/admin only)"
+								}
+							]
+						},
+						"description": "REQ-4.4: Get all reviews for a specific room"
+					},
+					"response": []
+				},
+				{
+					"name": "Get My Reviews",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:9004/api/v1/reviews/my",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9004",
+							"path": ["api", "v1", "reviews", "my"]
+						},
+						"description": "Get all reviews by current user"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "4. Moderation (REQ-4.5)",
+			"item": [
+				{
+					"name": "Get Flagged Reviews (REQ-4.5)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:9004/api/v1/reviews/flagged",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9004",
+							"path": ["api", "v1", "reviews", "flagged"]
+						},
+						"description": "REQ-4.5: Moderator/Admin view all flagged reviews"
+					},
+					"response": []
+				},
+				{
+					"name": "Flag Review (REQ-4.5)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reason\": \"Inappropriate language\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:9004/api/v1/reviews/{{review_id}}/flag",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9004",
+							"path": ["api", "v1", "reviews", "{{review_id}}", "flag"]
+						},
+						"description": "REQ-4.5: Moderator/Admin flag review as inappropriate"
+					},
+					"response": []
+				},
+				{
+					"name": "Unflag Review",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:9004/api/v1/reviews/{{review_id}}/unflag",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9004",
+							"path": ["api", "v1", "reviews", "{{review_id}}", "unflag"]
+						},
+						"description": "Moderator/Admin remove flag from review"
+					},
+					"response": []
+				},
+				{
+					"name": "Force Delete Review (Admin Only)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:9004/api/v1/reviews/{{review_id}}/force",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9004",
+							"path": ["api", "v1", "reviews", "{{review_id}}", "force"]
+						},
+						"description": "Admin permanently delete review"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "5. Rating Tests",
+			"item": [
+				{
+					"name": "Submit Review - Rating 1 (Minimum)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"room_id\": \"{{room_id}}\",\n  \"rating\": 1,\n  \"comment\": \"Poor quality room.\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:9004/api/v1/reviews",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9004",
+							"path": ["api", "v1", "reviews"]
+						},
+						"description": "Test minimum rating (1)"
+					},
+					"response": []
+				},
+				{
+					"name": "Submit Review - Rating 5 (Maximum)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"room_id\": \"{{room_id}}\",\n  \"rating\": 5,\n  \"comment\": \"Perfect in every way!\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:9004/api/v1/reviews",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9004",
+							"path": ["api", "v1", "reviews"]
+						},
+						"description": "Test maximum rating (5)"
+					},
+					"response": []
+				},
+				{
+					"name": "Submit Review - Invalid Rating (Should Fail)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"room_id\": \"{{room_id}}\",\n  \"rating\": 6,\n  \"comment\": \"This should fail - rating out of range\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:9004/api/v1/reviews",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9004",
+							"path": ["api", "v1", "reviews"]
+						},
+						"description": "Test invalid rating (should return 400 error)"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "6. Health Check",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:9004/health",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "9004",
+							"path": ["health"]
+						},
+						"description": "Check if Reviews Service is healthy"
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:9004",
+			"type": "string"
+		},
+		{
+			"key": "jwt_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "admin_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "user_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "review_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "room_id",
+			"value": "",
+			"type": "string"
+		}
+	]
+}

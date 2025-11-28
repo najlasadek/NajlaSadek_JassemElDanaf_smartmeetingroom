@@ -1,0 +1,636 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Meeting Room Management System - Users Service &mdash; Users Service API Documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=8d563738"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Main Application Module" href="modules/main.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="#" class="icon icon-home">
+            Smart Meeting Room - Users Service
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">API Modules:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="modules/main.html">Main Application Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/auth.html">Authentication Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/models.html">Database Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/schemas.html">Pydantic Schemas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/routers.html">API Routers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/health.html">Health Check Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/audit.html">Audit Logging Module</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="#">Smart Meeting Room - Users Service</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Smart Meeting Room Management System - Users Service</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="smart-meeting-room-management-system-users-service">
+<h1>Smart Meeting Room Management System - Users Service<a class="headerlink" href="#smart-meeting-room-management-system-users-service" title="Link to this heading"></a></h1>
+<p><strong>Team Members:</strong> Najla Sadek &amp; Jassem El Danaf</p>
+<p><strong>Course:</strong> Software Tools Lab - Fall 2025-2026</p>
+<p><strong>American University of Beirut</strong></p>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>The Users Service is a core microservice of the Smart Meeting Room Management System that handles:</p>
+<ul class="simple">
+<li><p>User authentication and authorization</p></li>
+<li><p>User profile management</p></li>
+<li><p>Role-Based Access Control (RBAC)</p></li>
+<li><p>JWT token generation and validation</p></li>
+<li><p>User booking history</p></li>
+<li><p>Six user roles: Admin, Regular User, Facility Manager, Moderator, Auditor, and Service Account</p></li>
+</ul>
+</section>
+<section id="architecture">
+<h2>Architecture<a class="headerlink" href="#architecture" title="Link to this heading"></a></h2>
+<p>The service is built using:</p>
+<ul class="simple">
+<li><p><strong>FastAPI</strong>: Modern Python web framework</p></li>
+<li><p><strong>SQLAlchemy</strong>: ORM for database operations</p></li>
+<li><p><strong>PostgreSQL</strong>: Relational database</p></li>
+<li><p><strong>Pydantic</strong>: Data validation</p></li>
+<li><p><strong>JWT</strong>: Secure authentication</p></li>
+<li><p><strong>Docker</strong>: Containerization</p></li>
+</ul>
+<p>Service runs on port <strong>9001</strong> and provides RESTful APIs for all user operations.</p>
+</section>
+<section id="key-features">
+<h2>Key Features<a class="headerlink" href="#key-features" title="Link to this heading"></a></h2>
+<section id="authentication-authorization">
+<h3>Authentication &amp; Authorization<a class="headerlink" href="#authentication-authorization" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>JWT-based authentication</p></li>
+<li><p>Password hashing with bcrypt</p></li>
+<li><p>Role-based access control (RBAC)</p></li>
+<li><p>Six distinct user roles with specific permissions</p></li>
+</ul>
+</section>
+<section id="user-management">
+<h3>User Management<a class="headerlink" href="#user-management" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>User registration with validation</p></li>
+<li><p>Profile updates</p></li>
+<li><p>Account deletion</p></li>
+<li><p>User search by username</p></li>
+<li><p>View all users (admin only)</p></li>
+</ul>
+</section>
+<section id="security-features">
+<h3>Security Features<a class="headerlink" href="#security-features" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Password complexity requirements</p></li>
+<li><p>SQL injection prevention</p></li>
+<li><p>Input validation and sanitization</p></li>
+<li><p>Audit logging (Part II Enhancement)</p></li>
+</ul>
+</section>
+</section>
+<section id="part-ii-enhancements">
+<h2>Part II Enhancements<a class="headerlink" href="#part-ii-enhancements" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p><strong>Advanced Health Checks</strong>: Comprehensive health monitoring with database, memory, and CPU metrics</p></li>
+<li><p><strong>Auditing and Logging</strong>: Complete audit trail of authentication events and API requests</p></li>
+</ol>
+</section>
+<section id="api-documentation">
+<h2>API Documentation<a class="headerlink" href="#api-documentation" title="Link to this heading"></a></h2>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">API Modules:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="modules/main.html">Main Application Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/auth.html">Authentication Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/models.html">Database Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/schemas.html">Pydantic Schemas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/routers.html">API Routers</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="modules/routers.html#auth-router">Auth Router</a></li>
+<li class="toctree-l2"><a class="reference internal" href="modules/routers.html#users-router">Users Router</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="modules/health.html">Health Check Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/audit.html">Audit Logging Module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="modules/audit.html#module-app.audit_logger">Audit Logger</a></li>
+<li class="toctree-l2"><a class="reference internal" href="modules/audit.html#module-app.middleware">Audit Middleware</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+<section id="database-models">
+<h2>Database Models<a class="headerlink" href="#database-models" title="Link to this heading"></a></h2>
+</section>
+<section id="authentication-system">
+<h2>Authentication System<a class="headerlink" href="#authentication-system" title="Link to this heading"></a></h2>
+</section>
+<section id="api-schemas">
+<h2>API Schemas<a class="headerlink" href="#api-schemas" title="Link to this heading"></a></h2>
+</section>
+<section id="main-application">
+<h2>Main Application<a class="headerlink" href="#main-application" title="Link to this heading"></a></h2>
+</section>
+<section id="api-endpoints">
+<h2>API Endpoints<a class="headerlink" href="#api-endpoints" title="Link to this heading"></a></h2>
+<section id="authentication-endpoints">
+<h3>Authentication Endpoints<a class="headerlink" href="#authentication-endpoints" title="Link to this heading"></a></h3>
+</section>
+<section id="user-management-endpoints">
+<h3>User Management Endpoints<a class="headerlink" href="#user-management-endpoints" title="Link to this heading"></a></h3>
+</section>
+<section id="health-check-endpoint">
+<h3>Health Check Endpoint<a class="headerlink" href="#health-check-endpoint" title="Link to this heading"></a></h3>
+</section>
+</section>
+<section id="module-app.audit_logger">
+<span id="audit-logging"></span><h2>Audit Logging<a class="headerlink" href="#module-app.audit_logger" title="Link to this heading"></a></h2>
+<p>Audit Logging Module</p>
+<p>Part II Enhancement: Auditing and Logging
+Provides comprehensive audit logging for security and compliance.</p>
+<p>Features:
+- Request/Response logging
+- Authentication event logging
+- CRUD operation logging with before/after states
+- Authorization failure logging
+- Integration with Auditor role</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="app.audit_logger.AuditLogger">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">app.audit_logger.</span></span><span class="sig-name descname"><span class="pre">AuditLogger</span></span><a class="reference internal" href="_modules/app/audit_logger.html#AuditLogger"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.audit_logger.AuditLogger" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Comprehensive audit logger for tracking all system events.</p>
+<p>Part II Enhancement - Category 2: Advanced Security Measures
+Implements detailed logging for security auditing and compliance.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="app.audit_logger.AuditLogger.log_request">
+<em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">log_request</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">user_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">username</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">status_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">response_time_ms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/audit_logger.html#AuditLogger.log_request"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.audit_logger.AuditLogger.log_request" title="Link to this definition"></a></dt>
+<dd><p>Log API request details.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>request</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Request</span></code></span>) – FastAPI request object</p></li>
+<li><p><strong>user_id</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span>) – User ID if authenticated</p></li>
+<li><p><strong>username</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span>) – Username if authenticated</p></li>
+<li><p><strong>status_code</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>]</span>) – HTTP status code</p></li>
+<li><p><strong>response_time_ms</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code>]</span>) – Response time in milliseconds</p></li>
+<li><p><strong>error</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span>) – Error message if any</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.audit_logger.AuditLogger.log_authentication">
+<em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">log_authentication</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">username</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">success</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ip_address</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reason</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">user_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/audit_logger.html#AuditLogger.log_authentication"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.audit_logger.AuditLogger.log_authentication" title="Link to this definition"></a></dt>
+<dd><p>Log authentication events.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>event</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Event type (LOGIN, LOGOUT, TOKEN_REFRESH, etc.)</p></li>
+<li><p><strong>username</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Username attempting authentication</p></li>
+<li><p><strong>success</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></span>) – Whether authentication was successful</p></li>
+<li><p><strong>ip_address</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span>) – Client IP address</p></li>
+<li><p><strong>reason</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span>) – Reason for failure if not successful</p></li>
+<li><p><strong>user_id</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span>) – User ID if authentication succeeded</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.audit_logger.AuditLogger.log_authorization_failure">
+<em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">log_authorization_failure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">username</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">required_role</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">actual_role</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">endpoint</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ip_address</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/audit_logger.html#AuditLogger.log_authorization_failure"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.audit_logger.AuditLogger.log_authorization_failure" title="Link to this definition"></a></dt>
+<dd><p>Log authorization failures (permission denied events).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>user_id</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – User ID attempting access</p></li>
+<li><p><strong>username</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Username attempting access</p></li>
+<li><p><strong>required_role</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Role required for access</p></li>
+<li><p><strong>actual_role</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – User’s actual role</p></li>
+<li><p><strong>endpoint</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Endpoint being accessed</p></li>
+<li><p><strong>ip_address</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span>) – Client IP address</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.audit_logger.AuditLogger.log_crud_operation">
+<em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">log_crud_operation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">operation</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resource_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resource_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">user_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">username</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">before_state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">after_state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">success</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/audit_logger.html#AuditLogger.log_crud_operation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.audit_logger.AuditLogger.log_crud_operation" title="Link to this definition"></a></dt>
+<dd><p>Log CRUD operations with before/after states.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>operation</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Operation type (CREATE, READ, UPDATE, DELETE)</p></li>
+<li><p><strong>resource_type</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Type of resource (USER, ROOM, BOOKING, REVIEW)</p></li>
+<li><p><strong>resource_id</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – ID of the resource</p></li>
+<li><p><strong>user_id</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – User performing the operation</p></li>
+<li><p><strong>username</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Username performing the operation</p></li>
+<li><p><strong>before_state</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Dict</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>, <code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code>]]</span>) – Resource state before operation</p></li>
+<li><p><strong>after_state</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Dict</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>, <code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code>]]</span>) – Resource state after operation</p></li>
+<li><p><strong>success</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></span>) – Whether operation succeeded</p></li>
+<li><p><strong>error</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span>) – Error message if failed</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.audit_logger.AuditLogger.log_security_event">
+<em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">log_security_event</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">severity</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">user_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">username</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ip_address</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">additional_data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/audit_logger.html#AuditLogger.log_security_event"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.audit_logger.AuditLogger.log_security_event" title="Link to this definition"></a></dt>
+<dd><p>Log security-related events.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>event_type</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Type of security event</p></li>
+<li><p><strong>severity</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Event severity (INFO, WARNING, ERROR, CRITICAL)</p></li>
+<li><p><strong>description</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Event description</p></li>
+<li><p><strong>user_id</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span>) – Associated user ID</p></li>
+<li><p><strong>username</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span>) – Associated username</p></li>
+<li><p><strong>ip_address</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span>) – Client IP address</p></li>
+<li><p><strong>additional_data</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Dict</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>, <code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code>]]</span>) – Additional event data</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="app.audit_logger.get_client_ip">
+<span class="sig-prename descclassname"><span class="pre">app.audit_logger.</span></span><span class="sig-name descname"><span class="pre">get_client_ip</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/audit_logger.html#get_client_ip"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.audit_logger.get_client_ip" title="Link to this definition"></a></dt>
+<dd><p>Extract client IP address from request.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="app.audit_logger.sanitize_for_logging">
+<span class="sig-prename descclassname"><span class="pre">app.audit_logger.</span></span><span class="sig-name descname"><span class="pre">sanitize_for_logging</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/audit_logger.html#sanitize_for_logging"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.audit_logger.sanitize_for_logging" title="Link to this definition"></a></dt>
+<dd><p>Remove sensitive fields from data before logging.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>data</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dict</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>, <code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code>]</span>) – Dictionary to sanitize</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dict</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>, <code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Sanitized dictionary</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-app.middleware">
+<span id="middleware"></span><h2>Middleware<a class="headerlink" href="#module-app.middleware" title="Link to this heading"></a></h2>
+<p>Middleware Module</p>
+<p>Part II Enhancement: Auditing and Logging
+Provides middleware for automatic request/response logging.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="app.middleware.AuditMiddleware">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">app.middleware.</span></span><span class="sig-name descname"><span class="pre">AuditMiddleware</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">app</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dispatch</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/middleware.html#AuditMiddleware"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.middleware.AuditMiddleware" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseHTTPMiddleware</span></code></p>
+<p>Middleware for automatic audit logging of all API requests.</p>
+<p>Part II Enhancement - Category 2: Advanced Security Measures
+Logs all incoming requests and outgoing responses for audit purposes.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="app.middleware.AuditMiddleware.dispatch">
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">dispatch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">call_next</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/middleware.html#AuditMiddleware.dispatch"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.middleware.AuditMiddleware.dispatch" title="Link to this definition"></a></dt>
+<dd><p>Process request and log audit information.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>request</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Request</span></code></span>) – Incoming HTTP request</p></li>
+<li><p><strong>call_next</strong> – Next middleware/route handler</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>HTTP response</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="crud-operations">
+<h2>CRUD Operations<a class="headerlink" href="#crud-operations" title="Link to this heading"></a></h2>
+</section>
+<section id="dependencies">
+<h2>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading"></a></h2>
+</section>
+<section id="api-endpoints-reference">
+<h2>API Endpoints Reference<a class="headerlink" href="#api-endpoints-reference" title="Link to this heading"></a></h2>
+<section id="authentication">
+<h3>Authentication<a class="headerlink" href="#authentication" title="Link to this heading"></a></h3>
+<section id="post-api-v1-auth-register">
+<h4>POST /api/v1/auth/register<a class="headerlink" href="#post-api-v1-auth-register" title="Link to this heading"></a></h4>
+<p>Register a new user account.</p>
+<p><strong>Request Body:</strong></p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;username&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;string&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;email&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;user@example.com&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;password&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;SecurePass@123&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Full Name&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;role&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;regular_user&quot;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>Response:</strong> 201 Created with user details</p>
+</section>
+<section id="post-api-v1-auth-login">
+<h4>POST /api/v1/auth/login<a class="headerlink" href="#post-api-v1-auth-login" title="Link to this heading"></a></h4>
+<p>Authenticate user and receive JWT token.</p>
+<p><strong>Request Body:</strong></p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;username&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;string&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;password&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;string&quot;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>Response:</strong> 200 OK with access token</p>
+</section>
+</section>
+<section id="id1">
+<h3>User Management<a class="headerlink" href="#id1" title="Link to this heading"></a></h3>
+<section id="get-api-v1-users-me">
+<h4>GET /api/v1/users/me<a class="headerlink" href="#get-api-v1-users-me" title="Link to this heading"></a></h4>
+<p>Get current authenticated user profile.</p>
+<p><strong>Headers:</strong> Authorization: Bearer {token}</p>
+<p><strong>Response:</strong> 200 OK with user details</p>
+</section>
+<section id="get-api-v1-users">
+<h4>GET /api/v1/users<a class="headerlink" href="#get-api-v1-users" title="Link to this heading"></a></h4>
+<p>Get all users (Admin only).</p>
+<p><strong>Headers:</strong> Authorization: Bearer {token}</p>
+<p><strong>Response:</strong> 200 OK with list of users</p>
+</section>
+<section id="get-api-v1-users-username">
+<h4>GET /api/v1/users/{username}<a class="headerlink" href="#get-api-v1-users-username" title="Link to this heading"></a></h4>
+<p>Get specific user by username.</p>
+<p><strong>Headers:</strong> Authorization: Bearer {token}</p>
+<p><strong>Response:</strong> 200 OK with user details</p>
+</section>
+<section id="put-api-v1-users-user-id">
+<h4>PUT /api/v1/users/{user_id}<a class="headerlink" href="#put-api-v1-users-user-id" title="Link to this heading"></a></h4>
+<p>Update user profile.</p>
+<p><strong>Headers:</strong> Authorization: Bearer {token}</p>
+<p><strong>Response:</strong> 200 OK with updated user</p>
+</section>
+<section id="delete-api-v1-users-user-id">
+<h4>DELETE /api/v1/users/{user_id}<a class="headerlink" href="#delete-api-v1-users-user-id" title="Link to this heading"></a></h4>
+<p>Delete user account (Admin only).</p>
+<p><strong>Headers:</strong> Authorization: Bearer {token}</p>
+<p><strong>Response:</strong> 200 OK</p>
+</section>
+<section id="get-api-v1-users-user-id-bookings">
+<h4>GET /api/v1/users/{user_id}/bookings<a class="headerlink" href="#get-api-v1-users-user-id-bookings" title="Link to this heading"></a></h4>
+<p>Get user’s booking history.</p>
+<p><strong>Headers:</strong> Authorization: Bearer {token}</p>
+<p><strong>Response:</strong> 200 OK with booking list</p>
+</section>
+</section>
+<section id="health-check">
+<h3>Health Check<a class="headerlink" href="#health-check" title="Link to this heading"></a></h3>
+<section id="get-health">
+<h4>GET /health<a class="headerlink" href="#get-health" title="Link to this heading"></a></h4>
+<p>Check service health and metrics.</p>
+<p><strong>Response:</strong> 200 OK with health status, database connectivity, memory, and CPU metrics</p>
+</section>
+</section>
+</section>
+<section id="user-roles-permissions">
+<h2>User Roles &amp; Permissions<a class="headerlink" href="#user-roles-permissions" title="Link to this heading"></a></h2>
+<section id="admin">
+<h3>Admin<a class="headerlink" href="#admin" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Full access to all endpoints</p></li>
+<li><p>Create, read, update, delete users</p></li>
+<li><p>Assign roles</p></li>
+<li><p>Reset passwords</p></li>
+<li><p>View any user’s booking history</p></li>
+</ul>
+</section>
+<section id="regular-user">
+<h3>Regular User<a class="headerlink" href="#regular-user" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Manage own profile</p></li>
+<li><p>View own booking history</p></li>
+<li><p>Cannot access other users’ data</p></li>
+</ul>
+</section>
+<section id="facility-manager">
+<h3>Facility Manager<a class="headerlink" href="#facility-manager" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Everything a Regular User can do</p></li>
+<li><p>Manage rooms (in Rooms Service)</p></li>
+<li><p>View all bookings for planning</p></li>
+</ul>
+</section>
+<section id="moderator">
+<h3>Moderator<a class="headerlink" href="#moderator" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Moderate reviews only</p></li>
+<li><p>Flag/unflag reviews</p></li>
+<li><p>View review reports</p></li>
+</ul>
+</section>
+<section id="auditor">
+<h3>Auditor<a class="headerlink" href="#auditor" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Read-only access to all data</p></li>
+<li><p>Access to audit logs</p></li>
+<li><p>No write permissions</p></li>
+</ul>
+</section>
+<section id="service-account">
+<h3>Service Account<a class="headerlink" href="#service-account" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>API-to-API communication</p></li>
+<li><p>Least-privilege access</p></li>
+<li><p>Used for inter-service calls</p></li>
+</ul>
+</section>
+</section>
+<section id="error-codes">
+<h2>Error Codes<a class="headerlink" href="#error-codes" title="Link to this heading"></a></h2>
+<p>The service returns standard HTTP status codes:</p>
+<ul class="simple">
+<li><p><strong>200 OK</strong>: Successful request</p></li>
+<li><p><strong>201 Created</strong>: Resource created successfully</p></li>
+<li><p><strong>400 Bad Request</strong>: Invalid input data</p></li>
+<li><p><strong>401 Unauthorized</strong>: Authentication required or failed</p></li>
+<li><p><strong>403 Forbidden</strong>: Insufficient permissions</p></li>
+<li><p><strong>404 Not Found</strong>: Resource not found</p></li>
+<li><p><strong>422 Unprocessable Entity</strong>: Validation error</p></li>
+<li><p><strong>500 Internal Server Error</strong>: Server error</p></li>
+</ul>
+</section>
+<section id="testing">
+<h2>Testing<a class="headerlink" href="#testing" title="Link to this heading"></a></h2>
+<section id="unit-tests">
+<h3>Unit Tests<a class="headerlink" href="#unit-tests" title="Link to this heading"></a></h3>
+<p>The service includes comprehensive unit tests using pytest:</p>
+<ul class="simple">
+<li><p>Authentication tests</p></li>
+<li><p>User management tests</p></li>
+<li><p>RBAC tests</p></li>
+<li><p>Error handling tests</p></li>
+</ul>
+<p>Run tests with:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pytest<span class="w"> </span>tests/
+pytest<span class="w"> </span>--cov<span class="o">=</span>app<span class="w"> </span>--cov-report<span class="o">=</span>html
+</pre></div>
+</div>
+</section>
+</section>
+<section id="deployment">
+<h2>Deployment<a class="headerlink" href="#deployment" title="Link to this heading"></a></h2>
+<section id="docker-deployment">
+<h3>Docker Deployment<a class="headerlink" href="#docker-deployment" title="Link to this heading"></a></h3>
+<p>The service runs in a Docker container:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker-compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>users_service
+</pre></div>
+</div>
+</section>
+<section id="environment-variables">
+<h3>Environment Variables<a class="headerlink" href="#environment-variables" title="Link to this heading"></a></h3>
+<p>Required environment variables:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">DATABASE_URL</span></code>: PostgreSQL connection string</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SECRET_KEY</span></code>: JWT secret key</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ALGORITHM</span></code>: JWT algorithm (HS256)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ACCESS_TOKEN_EXPIRE_MINUTES</span></code>: Token expiration time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SERVICE_NAME</span></code>: Service name</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SERVICE_PORT</span></code>: Service port (9001)</p></li>
+</ul>
+</section>
+</section>
+<section id="contributing">
+<h2>Contributing<a class="headerlink" href="#contributing" title="Link to this heading"></a></h2>
+<section id="team-members">
+<h3>Team Members<a class="headerlink" href="#team-members" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Najla Sadek</strong>: Implementation and testing</p></li>
+<li><p><strong>Jassem El Danaf</strong>: Implementation and testing</p></li>
+</ul>
+</section>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>FastAPI Documentation: <a class="reference external" href="https://fastapi.tiangolo.com/">https://fastapi.tiangolo.com/</a></p></li>
+<li><p>SQLAlchemy Documentation: <a class="reference external" href="https://www.sqlalchemy.org/">https://www.sqlalchemy.org/</a></p></li>
+<li><p>JWT Documentation: <a class="reference external" href="https://jwt.io/">https://jwt.io/</a></p></li>
+<li><p>Pydantic Documentation: <a class="reference external" href="https://pydantic-docs.helpmanual.io/">https://pydantic-docs.helpmanual.io/</a></p></li>
+</ul>
+</section>
+<section id="indices-and-tables">
+<h2>Indices and tables<a class="headerlink" href="#indices-and-tables" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="genindex.html"><span class="std std-ref">Index</span></a></p></li>
+<li><p><a class="reference internal" href="py-modindex.html"><span class="std std-ref">Module Index</span></a></p></li>
+<li><p><a class="reference internal" href="search.html"><span class="std std-ref">Search Page</span></a></p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="modules/main.html" class="btn btn-neutral float-right" title="Main Application Module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, Najla Sadek &amp; Jassem El Danaf.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
